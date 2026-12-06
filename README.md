@@ -32,7 +32,7 @@ This site serves as Sahil's design portfolio — showcasing selected case studie
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 24 LTS (24.23.0+, see `engines` in package.json)
 - [pnpm](https://pnpm.io) (`npm install -g pnpm`)
 - A TinaCloud account (for CMS auth in production) — optional for local dev
 

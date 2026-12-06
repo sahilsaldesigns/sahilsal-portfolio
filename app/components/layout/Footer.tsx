@@ -9,7 +9,7 @@ function readGlobalFile() {
     const file = path.join(process.cwd(), "content", "global", "global.json");
     const raw = fs.readFileSync(file, "utf8");
     return JSON.parse(raw);
-  } catch (e) {
+  } catch {
     return { footer: {} };
   }
 }
@@ -20,7 +20,7 @@ export default async function Footer() {
     const tina = ExperimentalGetTinaClient();
     const res = await tina.global({ relativePath: "global.json" });
     globalData = res?.data?.global;
-  } catch (e) {
+  } catch {
     // fall back to file
   }
 
