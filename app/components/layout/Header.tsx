@@ -15,7 +15,7 @@ export default async function Header() {
     const tina = ExperimentalGetTinaClient();
     const res = await tina.global({ relativePath: "global.json" });
     globalData = res?.data?.global;
-  } catch (e) {
+  } catch {
     // fallback
   }
 

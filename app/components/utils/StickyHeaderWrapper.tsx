@@ -8,7 +8,7 @@ export default function StickyHeaderWrapper({ children }) {
   const isPhotography = pathname === "/photography";
   const [isSticky, setIsSticky] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const headerRef = useRef(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
 
   useEffect(() => {

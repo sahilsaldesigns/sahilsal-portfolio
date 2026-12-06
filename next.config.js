@@ -3,15 +3,18 @@
 module.exports = {
   images: {
     remotePatterns: [
-      // TinaCloud media CDN
+      // TinaCloud media CDN — scoped to this project's media only
       {
         protocol: "https",
         hostname: "assets.tina.io",
+        pathname: `/${process.env.NEXT_PUBLIC_TINA_CLIENT_ID || "no-client-id"}/**`,
       },
-      // GitHub raw content (TinaCloud reads from repo)
+      // GitHub raw content (TinaCloud reads from repo) — scoped to this repo only,
+      // otherwise any GitHub user's file could be fed to the image optimizer
       {
         protocol: "https",
         hostname: "raw.githubusercontent.com",
+        pathname: "/sahilsaldesigns/sahilsal-portfolio/**",
       },
       // TinaCloud content API
       {
