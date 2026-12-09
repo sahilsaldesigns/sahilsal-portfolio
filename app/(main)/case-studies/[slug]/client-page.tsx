@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Container } from "../../../components/layout/Container";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
 import { ReactLenis, useLenis } from 'lenis/react';
+import { FiArrowUpRight } from "react-icons/fi";
 import LinkPreview from "../../../components/utils/LinkPreview";
+import MediaCarousel, { ArtDirectedImage } from "../../../components/ui/MediaCarousel";
 
 const tinaComponents = {
   a: (props: { url: string; children: import("react").ReactNode } | undefined) => {
@@ -97,7 +99,7 @@ function HeroVideo({ src, poster, label }: { src: string; poster?: string; label
   );
 }
 
-function ParallaxImage({ src, alt }: { src: string; alt: string }) {
+function ParallaxImage({ src, mobileSrc, alt }: { src: string; mobileSrc?: string | null; alt: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
 
@@ -113,13 +115,24 @@ function ParallaxImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div ref={containerRef} className="w-full rounded-2xl lg:rounded-xl bg-gray-100 overflow-hidden">
       <div ref={innerRef} style={{ willChange: "transform" }}>
-        <Image
-          src={src}
-          alt={alt}
-          width={766}
-          height={600}
-          className="w-full h-auto lg:h-[600px] lg:object-cover block"
-        />
+        {mobileSrc ? (
+          <div className="relative w-full aspect-[343/250] md:aspect-[766/600]">
+            <ArtDirectedImage
+              src={src}
+              mobileSrc={mobileSrc}
+              alt={alt}
+              className="absolute inset-0 w-full h-full object-cover block"
+            />
+          </div>
+        ) : (
+          <Image
+            src={src}
+            alt={alt}
+            width={766}
+            height={600}
+            className="w-full h-auto lg:h-[600px] lg:object-cover block"
+          />
+        )}
       </div>
     </div>
   );
@@ -225,7 +238,8 @@ export default function CaseStudyPage(props: CaseStudyData) {
         {/* Hero Media */}
         {caseStudy.heroMedia &&
           ((caseStudy.heroMedia.mediaType === "image" && caseStudy.heroMedia.image) ||
-           (caseStudy.heroMedia.mediaType === "video" && caseStudy.heroMedia.videoUrl)) && (
+           (caseStudy.heroMedia.mediaType === "video" && caseStudy.heroMedia.videoUrl) ||
+           (caseStudy.heroMedia.mediaType === "carousel" && caseStudy.heroMedia.slides?.length)) && (
           <div
             data-cs-animate
             style={{ transitionDelay: "240ms" }}
@@ -252,11 +266,50 @@ export default function CaseStudyPage(props: CaseStudyData) {
                   label={`${caseStudy.title} hero video`}
                 />
               )}
+
+            {caseStudy.heroMedia.mediaType === "carousel" &&
+              caseStudy.heroMedia.slides?.length > 0 && (
+                <div className="w-full lg:w-[960px] lg:mx-auto">
+                  <MediaCarousel
+                    slides={caseStudy.heroMedia.slides}
+                    variant="hero"
+                    label={`${caseStudy.title} banner`}
+                    priority
+                  />
+                </div>
+              )}
           </div>
         )}
 
         <Container className="max-w-[766px]">
           <div className="pt-11 md:pt-20">
+            {/* Project Details + Live Link */}
+            {(caseStudy.projectDetails?.length > 0 || caseStudy.liveLink?.url) && (
+              <div data-cs-animate className="cs-animate mb-10">
+                {caseStudy.projectDetails?.length > 0 && (
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-y-1 text-[#757575] text-[14px] leading-[24px] lg:text-[16px]">
+                    {caseStudy.projectDetails.map((detail: any, index: number) => (
+                      <span key={index}>
+                        {index > 0 && <span className="hidden sm:inline mx-2 lg:mx-4 text-gray-300">|</span>}
+                        {detail.label} - {detail.value}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {caseStudy.liveLink?.url && (
+                  <a
+                    href={caseStudy.liveLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 mt-6 text-[#111011] text-[15px] lg:text-[16px] font-semibold underline underline-offset-4 decoration-1 hover:text-gray-600 transition-colors"
+                  >
+                    {caseStudy.liveLink.label || "Live Website"}
+                    <FiArrowUpRight className="w-[18px] h-[18px]" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
+
             {/* Content Blocks */}
             {caseStudy.contentBlocks && caseStudy.contentBlocks.length > 0 && (
               <div>
@@ -320,7 +373,8 @@ export default function CaseStudyPage(props: CaseStudyData) {
                         {block.media.map((mediaItem: any, mediaIndex: number) => {
                           const isImage = mediaItem.type === "image" && mediaItem.image;
                           const isVideo = mediaItem.type === "video" && mediaItem.videoUrl;
-                          if (!isImage && !isVideo) return null;
+                          const isCarousel = mediaItem.type === "carousel" && mediaItem.slides?.length > 0;
+                          if (!isImage && !isVideo && !isCarousel) return null;
                           return (
                             <div
                               key={mediaIndex}
@@ -329,16 +383,30 @@ export default function CaseStudyPage(props: CaseStudyData) {
                               className="cs-animate w-full"
                             >
                               {mediaItem.caption && (
-                                <p className="text-base text-gray-900 bg-gray-100 rounded-xl px-5 py-4 mb-6 leading-relaxed font-[family-name:var(--font-lustria)] capitalize">
-                                  {mediaItem.caption.split('\n').map((line: string, i: number, arr: string[]) => (
-                                    <span key={i}>{line}{i < arr.length - 1 && <br />}</span>
-                                  ))}
-                                </p>
+                                <div className="flex items-center justify-between gap-4 text-base text-gray-900 bg-gray-100 rounded-xl px-5 py-4 mb-6 leading-relaxed font-[family-name:var(--font-lustria)] capitalize">
+                                  <p>
+                                    {mediaItem.caption.split('\n').map((line: string, i: number, arr: string[]) => (
+                                      <span key={i}>{line}{i < arr.length - 1 && <br />}</span>
+                                    ))}
+                                  </p>
+                                  {mediaItem.captionNote && (
+                                    <span className="hidden sm:block shrink-0 text-[13px] text-[#757575] font-[family-name:var(--font-plus-jakarta)]">
+                                      {mediaItem.captionNote}
+                                    </span>
+                                  )}
+                                </div>
                               )}
                               {isImage && (
                                 <ParallaxImage
                                   src={mediaItem.image}
+                                  mobileSrc={mediaItem.mobileImage}
                                   alt={mediaItem.alt || `Media ${mediaIndex + 1}`}
+                                />
+                              )}
+                              {isCarousel && (
+                                <MediaCarousel
+                                  slides={mediaItem.slides}
+                                  label={mediaItem.caption || mediaItem.alt || `Carousel ${mediaIndex + 1}`}
                                 />
                               )}
                               {isVideo && (

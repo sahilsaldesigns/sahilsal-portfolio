@@ -33,7 +33,7 @@ export default async function Footer() {
   return (
     <footer className="relative text-center pb-8">
       <FooterSocialLinks />
-      <p className="text-sm text-[#757575]">{copyright} {new Date().getFullYear()} - Designed without AI</p>
+      <p className="text-sm text-[#757575]">{copyright} {new Date().getFullYear()}</p>
     </footer>
   );
 }
