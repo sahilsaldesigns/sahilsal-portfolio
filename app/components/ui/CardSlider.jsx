@@ -15,9 +15,10 @@ const defaultCards = [
   },
   {
     id: 2,
-    title: "AI that runs your work in the background",
-    image: "/uploads/img/case-study-banner-2.webp",
-    comingSoon: true,
+    title: "Defining a digital identity for an EV bike brand",
+    image: "/uploads/img/case-study-banner-ev-brand.webp",
+    caseStudySlug: "defining-a-digital-identity-for-an-ev-bike-brand",
+    comingSoon: false,
   },
   {
     id: 3,

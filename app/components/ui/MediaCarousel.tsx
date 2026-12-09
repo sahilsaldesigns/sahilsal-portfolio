@@ -77,7 +77,7 @@ export default function MediaCarousel({
   priority?: boolean;
 }) {
   const [current, setCurrent] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const count = slides.length;
 
   const goTo = useCallback((index: number) => setCurrent((index + count) % count), [count]);
@@ -85,14 +85,17 @@ export default function MediaCarousel({
   const next = () => goTo(current + 1);
 
   const onTouchStart = (e: TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
+  // Only a clearly horizontal gesture changes slide; a vertical page scroll that drifts
+  // sideways (natural thumb arc) must never be treated as a swipe.
   const onTouchEnd = (e: TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const delta = e.changedTouches[0].clientX - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(delta) < 40) return;
-    if (delta < 0) next();
+    if (touchStart.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
+    touchStart.current = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) next();
     else prev();
   };
 
@@ -118,7 +121,7 @@ export default function MediaCarousel({
       className="w-full outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-4 rounded-[16px]"
     >
       <div
-        className={`relative w-full overflow-hidden bg-gray-100 touch-pan-y ${frameClass}`}
+        className={`relative w-full overflow-hidden bg-gray-100 touch-pan-y touch-pinch-zoom ${frameClass}`}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
