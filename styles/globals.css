@@ -293,6 +293,53 @@ h6 {
 
 
 /* =============================================
+   404 / NOT FOUND
+   ============================================= */
+.nf-fade {
+  opacity: 0;
+  animation: nf-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes nf-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Same gentle "breathing" as the intro logo */
+.nf-logo {
+  animation: nf-breathe 3.2s ease-in-out infinite 1s;
+  will-change: transform;
+}
+
+@keyframes nf-breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(-6deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-fade {
+    opacity: 1;
+    animation: none;
+  }
+  .nf-logo {
+    animation: none;
+    transform: rotate(-6deg);
+  }
+}
+
+
+/* =============================================
    CASE STUDY
    ============================================= */
 .cs-prose p {
