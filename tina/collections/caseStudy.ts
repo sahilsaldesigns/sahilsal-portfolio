@@ -1,4 +1,37 @@
-import type { Collection } from "tinacms";
+import type { Collection, TinaField } from "tinacms";
+
+// Shared by the hero carousel and in-block carousels
+const carouselSlides: TinaField = {
+  type: "object",
+  name: "slides",
+  label: "Carousel Slides",
+  description: "Used when the type is Carousel",
+  list: true,
+  ui: {
+    itemProps: (item) => {
+      return { label: item?.alt || "Slide" };
+    },
+  },
+  fields: [
+    {
+      type: "image",
+      name: "image",
+      label: "Desktop Image",
+      required: true,
+    },
+    {
+      type: "image",
+      name: "mobileImage",
+      label: "Mobile Image",
+      description: "Optional — shown below 768px instead of the desktop image",
+    },
+    {
+      type: "string",
+      name: "alt",
+      label: "Alt Text",
+    },
+  ],
+};
 
 const caseStudy: Collection = {
   name: "caseStudy",
@@ -39,7 +72,7 @@ const caseStudy: Collection = {
           type: "string",
           name: "mediaType",
           label: "Media Type",
-          options: ["image", "video"],
+          options: ["image", "video", "carousel"],
           required: true,
         },
         {
@@ -57,6 +90,51 @@ const caseStudy: Collection = {
           name: "videoPoster",
           label: "Video Poster Image",
           description: "Thumbnail shown while the video loads",
+        },
+        carouselSlides,
+      ],
+    },
+    {
+      type: "object",
+      name: "projectDetails",
+      label: "Project Details",
+      description: "Shown under the hero, e.g. Role - Branding & UI Design",
+      list: true,
+      ui: {
+        itemProps: (item) => {
+          return { label: item?.label || "Detail" };
+        },
+      },
+      fields: [
+        {
+          type: "string",
+          name: "label",
+          label: "Label",
+          required: true,
+        },
+        {
+          type: "string",
+          name: "value",
+          label: "Value",
+          required: true,
+        },
+      ],
+    },
+    {
+      type: "object",
+      name: "liveLink",
+      label: "Live Link",
+      description: "Optional link shown under the project details",
+      fields: [
+        {
+          type: "string",
+          name: "label",
+          label: "Label",
+        },
+        {
+          type: "string",
+          name: "url",
+          label: "URL",
         },
       ],
     },
@@ -105,13 +183,19 @@ const caseStudy: Collection = {
               type: "string",
               name: "type",
               label: "Type",
-              options: ["image", "video"],
+              options: ["image", "video", "carousel"],
               required: true,
             },
             {
               type: "image",
               name: "image",
               label: "Image",
+            },
+            {
+              type: "image",
+              name: "mobileImage",
+              label: "Mobile Image",
+              description: "Optional — shown below 768px instead of the image",
             },
             {
               type: "string",
@@ -135,9 +219,16 @@ const caseStudy: Collection = {
             },
             {
               type: "string",
+              name: "captionNote",
+              label: "Caption Note",
+              description: "Small text on the right side of the caption bar",
+            },
+            {
+              type: "string",
               name: "alt",
               label: "Alt Text",
             },
+            carouselSlides,
             {
               type: "string",
               name: "layout",
