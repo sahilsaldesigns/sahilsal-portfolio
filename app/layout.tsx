@@ -1,4 +1,5 @@
 import React from "react";
+import "lenis/dist/lenis.css";
 import "../styles/globals.css";
 import { Lustria, Plus_Jakarta_Sans } from "next/font/google";
 import Header from "./components/layout/Header";
@@ -93,7 +94,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="flex min-h-screen flex-col overflow-x-hidden">
+      {/* overflow-x-clip (not hidden): hidden on <body> makes iOS Safari drop momentum scrolling */}
+      <body className="flex min-h-screen flex-col overflow-x-clip">
         <div className="flex-1">
           <StickyHeaderWrapper>
             <Container>
